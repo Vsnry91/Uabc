@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Estudiantes UABC</title>
+
+  <!-- Soporte PWA / Pantalla Completa -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#00723F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Fuente Roboto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'sans-serif'],
+          },
+          colors: {
+            uabc: {
+              primary: '#00723F',
+              dark: '#203A31',
+              border: '#B6CEBF',
+              gold: '#E5A01D',
+              bg: '#F6F6F6',
+              green: '#388E3C',
+              yellow: '#FDD835',
+              red: '#F44336',
+              gray: '#9E9E9E',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Roboto', sans-serif;
+      background-color: #F6F6F6;
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Contenedores con scroll interno controlado */
+    .overscroll-none-box {
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 114, 63, 0.25);
+      border-radius: 4px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Tarjetas de inicio estudiante */
+    .card-tile {
+      border: 1.5px solid #B6CEBF;
+      border-radius: 14px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card-tile:active {
+      transform: scale(0.97);
+    }
+
+    /* Drawer */
+    #drawer-panel {
+      transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #drawer-backdrop {
+      transition: opacity 0.26s ease;
+    }
+
+    /* Tarjeta Boleta */
+    .boleta-card {
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Texto vertical Credencial */
+    .vertical-career-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+      letter-spacing: 1.1px;
+    }
+
+    /* Código de barras horizontal */
+    .barcode-strip {
+      background: repeating-linear-gradient(
+        90deg,
+        #000 0px, #000 3px,
+        #fff 3px, #fff 6px,
+        #000 6px, #000 10px,
+        #fff 10px, #fff 12px,
+        #000 12px, #000 14px,
+        #fff 14px, #fff 18px,
+        #000 18px, #000 23px,
+        #fff 23px, #fff 26px,
+        #000 26px, #000 28px,
+        #fff 28px, #fff 33px
+      );
+    }
+
+    /* Carrusel Historial */
+    .stage-carousel {
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      overscroll-behavior-x: contain;
+    }
+    .stage-slide {
+      scroll-snap-align: center;
+    }
+  </style>
+</head>
+<body class="bg-[#F6F6F6] text-[#111111] antialiased">
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO 1: APP DE ESTUDIANTE (INICIO DIRECTO, SCROLL NATURAL DOCUMENTO)-->
+  <!-- ===================================================================== -->
+  <div id="view-student" class="w-full min-h-screen md:max-w-[430px] md:mx-auto md:shadow-2xl bg-[#F6F6F6] relative flex flex-col">
+
+    <!-- PANTALLA 1: INICIO ("Hola Estudiante") -->
+    <section id="st-screen-home" class="st-screen flex flex-col min-h-screen w-full relative bg-[#F6F6F6]">
+      <header class="sticky top-0 z-30 bg-[#00723F] text-white h-[56px] px-4 flex items-center shrink-0 shadow-md">
+        <button onclick="openDrawer()" aria-label="Abrir menú" class="p-2 -ml-2 mr-4 rounded-full active:bg-white/15 focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <h1 class="text-[20px] font-normal tracking-wide">Hola Estudiante</h1>
+      </header>
+
+      <main class="flex-1 relative flex flex-col pb-40">
+        <!-- Selector de carrera ajustado para caber completo en móvil -->
+        <div class="px-3 pt-4 pb-2 relative z-10">
+          <div class="relative border-b-2 border-[#00723F] pb-1.5 flex items-center justify-between">
+            <select id="st-career-select" aria-label="Carrera" class="w-full appearance-none bg-transparent text-[#1A1A1A] text-[12.5px] sm:text-[13.5px] font-medium uppercase tracking-tight pr-6 focus:outline-none cursor-pointer">
+              <option value="LICENCIADO EN RELACIONES INTERNACIONALES">LICENCIADO EN RELACIONES INTERNACIONALES</option>
+            </select>
+            <svg class="w-4 h-4 text-[#555555] pointer-events-none absolute right-0.5 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M7 10l5 5 5-5z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Cuadrícula 2 columnas x 5 tarjetas -->
+        <div class="px-7 pt-4 grid grid-cols-2 gap-4 relative z-10 max-w-[380px] mx-auto w-full">
+          <!-- Horario -->
+          <button onclick="stNavigate('horario')" class="card-tile bg-white aspect-square flex flex-col items-center justify-center p-3 text-center">
+            <svg class="w-16 h-16 text-[#203A31] mb-2" viewBox="0 0 64 64" fill="currentColor">
+              <path d="M50 10h-4V6a2 2 0 0 0-4 0v4H22V6a2 2 0 0 0-4 0v4h-4a6 6 0 0 0-6 6v36a6 6 0 0 0 6 6h36a6 6 0 0 0 6-6V16a6 6 0 0 0-6-6zm1 42a1 1 0 0 1-1 1H14a1 1 0 0 1-1-1V24h38v28z"/>
+              <rect x="19" y="30" width="6" height="6" rx="1"/>
+              <rect x="29" y="30" width="6" height="6" rx="1"/>
+              <rect x="39" y="30" width="6" height="6" rx="1"/>
+              <rect x="19" y="40" width="6" height="6" rx="1"/>
+              <rect x="29" y="40" width="6" height="6" rx="1"/>
+              <rect x="39" y="40" width="6" height="6" rx="1"/>
+            </svg>
+            <span class="text-[#111111] text-[15px] font-normal leading-tight">Horario</span>
+          </button>
+
+          <!-- Boleta -->
+          <button onclick="stNavigate('boleta')" class="card-tile bg-white aspect-square flex flex-col items-center justify-center p-3 text-center">
+            <svg class="w-16 h-16 text-[#203A31] mb-2" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round">
+              <rect x="9" y="10" width="46" height="44" rx="5"/>
+              <rect x="17" y="19" width="10" height="10" rx="1" stroke-width="4"/>
+              <rect x="17" y="35" width="10" height="10" rx="1" stroke-width="4"/>
+              <line x1="34" y1="24" x2="47" y2="24" stroke-width="5" stroke-linecap="butt"/>
+              <line x1="34" y1="40" x2="47" y2="40" stroke-width="5" stroke-linecap="butt"/>
+            </svg>
+            <span class="text-[#111111] text-[15px] font-normal leading-tight">Boleta</span>
+          </button>
+
+          <!-- Historial Académico -->
+          <button onclick="stNavigate('historial')" class="card-tile bg-white aspect-square flex flex-col items-center justify-center p-3 text-center">
+            <svg class="w-16 h-16 text-[#203A31] mb-1.5" viewBox="0 0 64 64" fill="currentColor">
+              <path d="M22 10h26a2 2 0 0 1 2 2v34a8 8 0 0 1-8 8H20a6 6 0 0 1-6-6v-4a2 2 0 0 1 2-2h22v4a2 2 0 0 0 4 0V16H26v6h-4V12a2 2 0 0 1 0-2z"/>
+              <path d="M10 17c7-6 18-5 24 2l-4 3 11 11-4 4-11-11-3 4c-5-3-10-8-13-13z"/>
+              <rect x="16" y="42" width="24" height="10" rx="3"/>
+            </svg>
+            <span class="text-[#111111] text-[13.5px] font-normal leading-snug">Historial<br/>Académico</span>
+          </button>
+
+          <!-- Historial de Notificaciones -->
+          <button onclick="stNavigate('notificaciones')" class="card-tile bg-white aspect-square flex flex-col items-center justify-center p-3 text-center">
+            <svg class="w-16 h-16 text-[#203A31] mb-1.5" viewBox="0 0 64 64" fill="none" stroke="currentColor">
+              <circle cx="32" cy="32" r="24" stroke-width="5"/>
+              <path d="M32 18c-5.5 0-9 4-9 9.5V35l-3 3.5v2h24v-2L41 35v-7.5c0-5.5-3.5-9.5-9-9.5z" fill="currentColor" stroke="none"/>
+              <circle cx="32" cy="17" r="2.5" fill="currentColor" stroke="none"/>
+              <path d="M28.5 43a3.5 3.5 0 0 0 7 0h-7z" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="text-[#111111] text-[13.5px] font-normal leading-snug">Historial de<br/>Notificaciones</span>
+          </button>
+
+          <!-- Credencial -->
+          <button onclick="stNavigate('credencial')" class="card-tile bg-white aspect-square flex flex-col items-center justify-center p-3 text-center">
+            <svg class="w-16 h-16 text-[#203A31] mb-1.5" viewBox="0 0 64 64" fill="none" stroke="currentColor">
+              <rect x="7" y="14" width="50" height="36" rx="4" stroke-width="4.5"/>
+              <circle cx="22" cy="27" r="5" fill="currentColor" stroke="none"/>
+              <path d="M13 42c0-5 4-8 9-8s9 3 9 8H13z" fill="currentColor" stroke="none"/>
+              <line x1="36" y1="26" x2="49" y2="26" stroke-width="4.5" stroke-linecap="round"/>
+              <line x1="36" y1="36" x2="49" y2="36" stroke-width="4.5" stroke-linecap="round"/>
+            </svg>
+            <span class="text-[#111111] text-[17px] font-normal leading-tight">Credencial</span>
+          </button>
+        </div>
+
+        <!-- Escudo lineal B&N UABC esquina inferior derecha -->
+        <div class="pointer-events-none select-none absolute bottom-3 right-3 z-0 opacity-95" id="home-bw-crest"></div>
+      </main>
+    </section>
+
+    <!-- PANTALLA 2: BOLETA (SOLO LECTURA, SCROLL NATURAL) -->
+    <section id="st-screen-boleta" class="st-screen hidden flex-col min-h-screen w-full bg-[#F6F6F6]">
+      <header class="sticky top-0 z-30 bg-[#00723F] text-white h-[56px] px-4 flex items-center shrink-0 shadow-md">
+        <button onclick="stNavigate('home')" aria-label="Regresar" class="p-2 -ml-2 mr-4 rounded-full active:bg-white/15 focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </button>
+        <h1 class="text-[20px] font-normal tracking-wide">Boleta</h1>
+      </header>
+      <main id="st-boleta-list" class="flex-1 py-3 px-4"></main>
+    </section>
+
+    <!-- PANTALLA 3: CREDENCIAL DIGITAL (SOLO LECTURA) -->
+    <section id="st-screen-credencial" class="st-screen hidden flex-col min-h-screen w-full bg-[#00381D]">
+      <header class="sticky top-0 z-30 bg-[#00723F] text-white h-[56px] px-4 flex items-center justify-between shrink-0 shadow-md">
+        <div class="flex items-center">
+          <button onclick="stNavigate('home')" aria-label="Regresar" class="p-2 -ml-2 mr-4 rounded-full active:bg-white/15 focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+          </button>
+          <h1 class="text-[20px] font-normal tracking-wide">Credencial Digital</h1>
+        </div>
+        <div class="p-1" title="Estudiante Verificado">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h11"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 18l2 2 4-4"/>
+          </svg>
+        </div>
+      </header>
+
+      <div class="flex-1 flex relative">
+        <!-- Franja lateral izquierda dorada (#E5A01D) -->
+        <div class="w-[48px] shrink-0 bg-[#E5A01D] flex items-center justify-center overflow-hidden z-10">
+          <div id="cred-vertical-career" class="vertical-career-text text-black font-bold text-[14.5px] uppercase tracking-wider">
+            LICENCIADO EN RELACIONES INTERNACIONALES
+          </div>
+        </div>
+
+        <!-- Área principal verde degradado con ondas -->
+        <div class="flex-1 relative flex flex-col justify-between bg-gradient-to-b from-[#0B7A43] via-[#065E33] to-[#00381D]">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-20" viewBox="0 0 360 720" preserveAspectRatio="none">
+            <path d="M-40 120 C80 40, 260 60, 340 180 C410 290, 290 420, 140 380 C20 350, -20 220, 90 150" fill="none" stroke="#002412" stroke-width="48" stroke-linecap="round"/>
+            <path d="M-20 480 C120 420, 280 490, 380 610" fill="none" stroke="#002412" stroke-width="56" stroke-linecap="round"/>
+          </svg>
+
+          <div class="relative z-10 px-4 pt-3 pb-2 flex flex-col items-center text-center text-white">
+            <div class="w-full flex items-center justify-center gap-3 mb-3">
+              <div class="w-[56px] h-[66px] shrink-0" id="cred-color-crest"></div>
+              <div class="text-left leading-tight">
+                <div class="text-[20px] font-bold tracking-tight">Universidad Autónoma</div>
+                <div class="text-[20px] font-bold tracking-tight">de Baja California</div>
+              </div>
+            </div>
+
+            <div class="w-[126px] h-[126px] rounded-full overflow-hidden bg-white shadow-lg mb-3 border-2 border-white/80">
+              <img id="cred-photo" src="" alt="Foto estudiante" class="w-full h-full object-cover hidden" />
+              <div id="cred-avatar-fallback" class="w-full h-full flex items-center justify-center bg-[#E8F0EC] text-[#00723F] font-bold text-3xl">
+                DN
+              </div>
+            </div>
+
+            <div id="cred-name" class="text-[22px] font-bold uppercase leading-tight tracking-wide mb-2.5">
+              DAVID ISAID NEVAREZ NUÑEZ
+            </div>
+
+            <div class="text-[18px] font-bold">Matrícula:</div>
+            <div id="cred-matricula" class="text-[21px] font-bold tracking-wide mb-2.5">2218785</div>
+
+            <div class="text-[18px] font-bold">Unidad Académica:</div>
+            <div id="cred-unit" class="text-[18px] font-normal uppercase leading-snug mb-3.5 px-1">
+              FACULTAD DE ECONOMÍA Y RELACIONES INTERNACIONALES TIJUANA
+            </div>
+
+            <div class="bg-white p-2.5 rounded-sm shadow-md mb-3 inline-block relative">
+              <div id="cred-qr-container" class="w-[144px] h-[144px] relative flex items-center justify-center"></div>
+            </div>
+          </div>
+
+          <div class="relative z-10 w-full mt-auto">
+            <div class="w-full h-[26px] bg-white barcode-strip"></div>
+            <div id="cred-period" class="text-center text-white font-bold text-[20px] py-1.5 tracking-wider">2026-2</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 4: HISTORIAL ACADÉMICO (SOLO LECTURA) -->
+    <section id="st-screen-historial" class="st-screen hidden flex-col min-h-screen w-full bg-white">
+      <header class="sticky top-0 z-30 bg-[#00723F] text-white h-[56px] px-4 flex items-center shrink-0 shadow-md">
+        <button onclick="stNavigate('home')" aria-label="Regresar" class="p-2 -ml-2 mr-4 rounded-full active:bg-white/15 focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </button>
+        <h1 class="text-[20px] font-normal tracking-wide">Historial Académico</h1>
+      </header>
+
+      <div class="bg-white px-4 pt-4 pb-3 text-center shrink-0">
+        <div class="text-[20px] font-bold text-[#111111] mb-1.5">Promedio:</div>
+        <div id="hist-avg-pill" class="inline-block bg-[#00723F] text-white font-bold text-[20px] px-10 py-1.5 rounded-full shadow-sm mb-4">
+          81.56
+        </div>
+
+        <div class="text-[20px] font-bold text-[#111111] mb-3">Créditos acumulados:</div>
+        <div class="grid grid-cols-3 gap-2 max-w-[360px] mx-auto" id="hist-rings-container"></div>
+      </div>
+
+      <!-- Carrusel horizontal de las 5 etapas -->
+      <div class="flex-1 relative pt-2 pb-6 flex flex-col">
+        <button onclick="scrollStages(-1)" aria-label="Etapa anterior" class="hidden md:flex absolute left-1 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/25 hover:bg-black/45 text-white items-center justify-center">‹</button>
+        <button onclick="scrollStages(1)" aria-label="Siguiente etapa" class="hidden md:flex absolute right-1 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-black/25 hover:bg-black/45 text-white items-center justify-center">›</button>
+
+        <div id="hist-stages-carousel" class="stage-carousel flex overflow-x-auto no-scrollbar gap-3 px-6 items-start">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+    </section>
+
+    <!-- PANTALLA 5: HORARIO (SOLO LECTURA) -->
+    <section id="st-screen-horario" class="st-screen hidden flex-col min-h-screen w-full bg-[#F6F6F6]">
+      <div class="sticky top-0 z-30 shadow-md">
+        <header class="bg-[#00723F] text-white h-[56px] px-4 flex items-center">
+          <button onclick="stNavigate('home')" aria-label="Regresar" class="p-2 -ml-2 mr-4 rounded-full active:bg-white/15 focus:outline-none">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+          </button>
+          <h1 class="text-[20px] font-normal tracking-wide">Horario</h1>
+        </header>
+
+        <div class="bg-[#00723F] text-white flex justify-around px-2 pb-1">
+          <button onclick="stSelectDay('L')" data-day="L" class="st-day-tab flex-1 py-2.5 text-sm font-medium border-b-2 border-white text-white">L</button>
+          <button onclick="stSelectDay('M')" data-day="M" class="st-day-tab flex-1 py-2.5 text-sm font-medium border-b-2 border-transparent text-white/75">M</button>
+          <button onclick="stSelectDay('Mi')" data-day="Mi" class="st-day-tab flex-1 py-2.5 text-sm font-medium border-b-2 border-transparent text-white/75">Mi</button>
+          <button onclick="stSelectDay('J')" data-day="J" class="st-day-tab flex-1 py-2.5 text-sm font-medium border-b-2 border-transparent text-white/75">J</button>
+          <button onclick="stSelectDay('V')" data-day="V" class="st-day-tab flex-1 py-2.5 text-sm font-medium border-b-2 border-transparent text-white/75">V</button>
+        </div>
+      </div>
+
+      <main id="st-horario-list" class="flex-1 p-4 space-y-3"></main>
+    </section>
+
+    <!-- PANTALLA 6: HISTORIAL DE NOTIFICACIONES (SOLO LECTURA) -->
+    <section id="st-screen-notificaciones" class="st-screen hidden flex-col min-h-screen w-full bg-[#F6F6F6]">
+      <header class="sticky top-0 z-30 bg-[#00723F] text-white h-[56px] px-4 flex items-center shrink-0 shadow-md">
+        <button onclick="stNavigate('home')" aria-label="Regresar" class="p-2 -ml-2 mr-4 rounded-full active:bg-white/15 focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </button>
+        <h1 class="text-[20px] font-normal tracking-wide">Historial de Notificaciones</h1>
+      </header>
+      <main id="st-notif-list" class="flex-1 p-4 space-y-3"></main>
+    </section>
+
+    <!-- MENÚ LATERAL (NAVIGATION DRAWER CON ACCESO ADMIN AL FONDO) -->
+    <div id="drawer-container" class="fixed inset-0 z-40 pointer-events-none">
+      <div id="drawer-backdrop" onclick="closeDrawer()" class="absolute inset-0 bg-black/50 opacity-0 pointer-events-none"></div>
+      <aside id="drawer-panel" class="absolute top-0 left-0 h-full w-[78%] max-w-[310px] bg-white shadow-2xl transform -translate-x-full flex flex-col pointer-events-auto overscroll-none-box">
+        <!-- Encabezado verde -->
+        <div class="bg-[#00723F] text-white pt-8 pb-5 px-4 shrink-0">
+          <div class="w-[72px] h-[72px] rounded-full overflow-hidden bg-white border-2 border-white/80 mb-3">
+            <img id="drawer-photo" src="" alt="Foto estudiante" class="w-full h-full object-cover hidden" />
+            <div id="drawer-avatar-fallback" class="w-full h-full flex items-center justify-center bg-[#E8F0EC] text-[#00723F] font-bold text-2xl">
+              DN
+            </div>
+          </div>
+          <div id="drawer-name" class="text-[16.5px] font-bold uppercase tracking-tight leading-snug">DAVID ISAID NEVAREZ NUÑEZ</div>
+          <div id="drawer-email" class="text-[14px] text-white/90 mt-1">david.nevarez@uabc.edu.mx</div>
+        </div>
+
+        <!-- Opciones oficiales + botón discreto Administrador al fondo -->
+        <nav class="flex-1 flex flex-col py-4 px-2 bg-white overflow-y-auto">
+          <div class="space-y-2">
+            <button onclick="drawerNavigate('credencial')" class="w-full flex items-center px-3 py-3 rounded-lg active:bg-gray-100 text-left">
+              <svg class="w-6 h-6 text-[#757575] mr-5 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+              <span class="text-[#757575] text-[18px] font-bold">Credencial</span>
+            </button>
+
+            <button onclick="drawerNavigate('notificaciones')" class="w-full flex items-center px-3 py-3 rounded-lg active:bg-gray-100 text-left">
+              <svg class="w-6 h-6 text-[#757575] mr-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M12 7a3 3 0 0 0-3 3v2.5L8 14v1h8v-1l-1-1.5V10a3 3 0 0 0-3-3z" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="16.5" r="1.2" fill="currentColor" stroke="none"/>
+              </svg>
+              <span class="text-[#757575] text-[18px] font-bold leading-tight">Historial de<br/>Notificaciones</span>
+            </button>
+
+            <button onclick="openLogoutModal()" class="w-full flex items-center px-3 py-3 rounded-lg active:bg-gray-100 text-left">
+              <svg class="w-6 h-6 text-[#757575] mr-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span class="text-[#757575] text-[18px] font-bold">Cerrar Sesión</span>
+            </button>
+          </div>
+
+          <!-- Botón discreto Administrador en la parte inferior -->
+          <div class="mt-auto pt-4 border-t border-gray-200 px-1">
+            <button onclick="openAdminLoginFromDrawer()" class="w-full flex items-center px-3 py-2.5 rounded-lg text-gray-400 hover:text-gray-600 active:bg-gray-100 text-left transition">
+              <svg class="w-5 h-5 mr-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+              <span class="text-[14px] font-medium">Administrador</span>
+            </button>
+          </div>
+        </nav>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MÓDULO 2: PANEL DE ADMINISTRADOR (SCROLL NATURAL DEL DOCUMENTO)       -->
+  <!-- ===================================================================== -->
+  <div id="view-admin" class="hidden min-h-screen w-full flex-col bg-[#F3F4F6]">
+    <div class="sticky top-0 z-30 shadow-md">
+      <header class="bg-[#00723F] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-white rounded-lg p-1 flex items-center justify-center shrink-0" id="admin-crest-mini"></div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold leading-tight">Panel Administrador UABC</h1>
+            <div class="text-[11px] text-white/80 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-green-300" id="sync-dot-admin"></span>
+              <span id="sync-text-admin">Guardado local</span>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="returnToStudentView()" class="bg-[#E5A01D] hover:bg-[#cf8e16] text-black font-bold text-xs sm:text-sm px-4 py-2 rounded-lg shadow transition">
+          Volver a Vista Estudiante
+        </button>
+      </header>
+
+      <nav class="bg-white border-b border-gray-200 px-3 flex overflow-x-auto no-scrollbar gap-1">
+        <button onclick="adminTab('perfil')" data-tab="perfil" class="admin-tab-btn px-4 py-3 text-sm font-medium border-b-2 border-[#00723F] text-[#00723F] whitespace-nowrap">Perfil y Credencial</button>
+        <button onclick="adminTab('boleta')" data-tab="boleta" class="admin-tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 whitespace-nowrap">Boleta</button>
+        <button onclick="adminTab('historial')" data-tab="historial" class="admin-tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 whitespace-nowrap">Historial Académico</button>
+        <button onclick="adminTab('horario')" data-tab="horario" class="admin-tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 whitespace-nowrap">Horario</button>
+        <button onclick="adminTab('notificaciones')" data-tab="notificaciones" class="admin-tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 whitespace-nowrap">Notificaciones</button>
+        <button onclick="adminTab('datos')" data-tab="datos" class="admin-tab-btn px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-800 whitespace-nowrap">Datos</button>
+      </nav>
+    </div>
+
+    <main class="flex-1 p-4 pb-10 max-w-4xl w-full mx-auto">
+
+      <!-- TAB 1: PERFIL Y CREDENCIAL -->
+      <section id="admin-tab-perfil" class="admin-tab-panel bg-white rounded-xl shadow-sm p-5 space-y-4">
+        <h2 class="text-lg font-bold text-[#203A31] border-b pb-2">Datos del Estudiante y Credencial Digital</h2>
+        <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#F9FBF9] p-4 rounded-xl border border-[#B6CEBF]">
+          <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-[#00723F] bg-white shrink-0">
+            <img id="admin-photo-preview" src="" alt="Foto" class="w-full h-full object-cover hidden" />
+            <div id="admin-photo-fallback" class="w-full h-full flex items-center justify-center bg-[#E8F0EC] text-[#00723F] text-xs font-bold">SIN FOTO</div>
+          </div>
+          <div class="flex-1 text-center sm:text-left">
+            <p class="text-sm font-bold text-gray-800">Fotografía del Estudiante</p>
+            <p class="text-xs text-gray-500 mb-2">Se comprime automáticamente para guardarse sin problemas en el dispositivo.</p>
+            <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+              <label class="cursor-pointer bg-[#00723F] hover:bg-[#005c33] text-white text-xs font-medium px-3.5 py-2 rounded-lg">
+                Subir Foto
+                <input type="file" id="admin-photo-input" accept="image/*" class="hidden" />
+              </label>
+              <button type="button" onclick="clearStudentPhoto()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium px-3.5 py-2 rounded-lg">Quitar Foto</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="admin-profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Nombre Completo</label>
+            <input type="text" id="adm-name" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:border-[#00723F]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Correo Institucional</label>
+            <input type="email" id="adm-email" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00723F]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Matrícula</label>
+            <input type="text" id="adm-matricula" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00723F]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Carrera</label>
+            <input type="text" id="adm-career" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:border-[#00723F]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Unidad Académica</label>
+            <input type="text" id="adm-unit" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:border-[#00723F]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Periodo Vigente</label>
+            <input type="text" id="adm-period" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00723F]" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="w-full bg-[#00723F] hover:bg-[#005c33] text-white font-bold text-sm py-2.5 rounded-lg shadow">
+              Guardar Perfil y Credencial
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 2: BOLETA -->
+      <section id="admin-tab-boleta" class="admin-tab-panel hidden bg-white rounded-xl shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <h2 class="text-lg font-bold text-[#203A31]">Gestión de Boleta</h2>
+          <button onclick="openAdminBoletaModal(null)" class="bg-[#00723F] hover:bg-[#005c33] text-white text-sm font-medium px-4 py-2 rounded-lg shadow">
+            + Agregar Materia
+          </button>
+        </div>
+        <div id="admin-boleta-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: HISTORIAL ACADÉMICO -->
+      <section id="admin-tab-historial" class="admin-tab-panel hidden space-y-4">
+        <div class="bg-white rounded-xl shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
+            <h2 class="text-lg font-bold text-[#203A31]">Promedio y Créditos Acumulados</h2>
+            <button type="button" onclick="recalculateHistoryAverage()" class="bg-[#E5A01D] hover:bg-[#cf8e16] text-black text-xs font-bold px-3 py-1.5 rounded-lg">
+              Recalcular promedio
+            </button>
+          </div>
+          <form id="admin-hist-summary-form" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Promedio</label>
+              <input type="number" step="0.01" id="adm-hist-avg" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Obligatorio (%)</label>
+              <input type="number" step="0.01" min="0" max="100" id="adm-hist-ob" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Optativo (%)</label>
+              <input type="number" step="0.01" min="0" max="100" id="adm-hist-op" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Prácticas (%)</label>
+              <input type="number" step="0.01" min="0" max="100" id="adm-hist-pr" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div class="col-span-2 sm:col-span-4">
+              <button type="submit" class="bg-[#00723F] hover:bg-[#005c33] text-white font-bold text-sm px-5 py-2 rounded-lg shadow">
+                Guardar Resumen de Historial
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div class="flex items-center gap-2">
+              <label class="text-sm font-bold text-gray-700">Etapa:</label>
+              <select id="adm-stage-select" onchange="renderAdminStageCourses()" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white focus:outline-none focus:border-[#00723F]"></select>
+            </div>
+            <button onclick="openAdminStageCourseModal(null)" class="bg-[#00723F] hover:bg-[#005c33] text-white text-sm font-medium px-4 py-2 rounded-lg shadow">
+              + Agregar Materia a Etapa
+            </button>
+          </div>
+          <div id="admin-stage-courses-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: HORARIO -->
+      <section id="admin-tab-horario" class="admin-tab-panel hidden bg-white rounded-xl shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-bold text-gray-700">Día:</label>
+            <select id="adm-day-select" onchange="renderAdminSchedule()" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+              <option value="L">Lunes (L)</option>
+              <option value="M">Martes (M)</option>
+              <option value="Mi">Miércoles (Mi)</option>
+              <option value="J">Jueves (J)</option>
+              <option value="V">Viernes (V)</option>
+            </select>
+          </div>
+          <button onclick="openAdminScheduleModal(null)" class="bg-[#00723F] hover:bg-[#005c33] text-white text-sm font-medium px-4 py-2 rounded-lg shadow">
+            + Agregar Clase
+          </button>
+        </div>
+        <div id="admin-schedule-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 5: NOTIFICACIONES -->
+      <section id="admin-tab-notificaciones" class="admin-tab-panel hidden space-y-4">
+        <form id="admin-notif-form" class="bg-white rounded-xl shadow-sm p-5 space-y-3">
+          <h2 class="text-lg font-bold text-[#203A31] border-b pb-2">Publicar Nueva Notificación</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Título</label>
+              <input type="text" id="adm-notif-title" required placeholder="Ej. Aviso de Reinscripción" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Fecha / Etiqueta</label>
+              <input type="text" id="adm-notif-date" required placeholder="Ej. Hoy, 10:30" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Descripción</label>
+            <textarea id="adm-notif-body" rows="2" required placeholder="Escribe el mensaje para el estudiante..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
+          <button type="submit" class="bg-[#00723F] hover:bg-[#005c33] text-white font-bold text-sm px-5 py-2 rounded-lg shadow">
+            Publicar Notificación
+          </button>
+        </form>
+
+        <div class="bg-white rounded-xl shadow-sm p-5 space-y-3">
+          <h3 class="text-sm font-bold text-gray-700 uppercase">Notificaciones Activas</h3>
+          <div id="admin-notif-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: DATOS -->
+      <section id="admin-tab-datos" class="admin-tab-panel hidden bg-white rounded-xl shadow-sm p-5 space-y-4">
+        <h2 class="text-lg font-bold text-[#203A31] border-b pb-2">Respaldo y Restablecimiento</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button onclick="exportJsonBackup()" class="bg-[#00723F] hover:bg-[#005c33] text-white font-medium text-sm py-3 px-4 rounded-xl shadow">
+            Exportar JSON
+          </button>
+          <label class="cursor-pointer bg-[#203A31] hover:bg-[#162922] text-white font-medium text-sm py-3 px-4 rounded-xl shadow text-center">
+            Importar JSON
+            <input type="file" id="import-json-input" accept="application/json" class="hidden" />
+          </label>
+          <button onclick="openResetModal()" class="bg-[#F44336] hover:bg-[#d32f2f] text-white font-medium text-sm py-3 px-4 rounded-xl shadow">
+            Restablecer Iniciales
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALES (ACCESO ADMIN, CERRAR SESIÓN, CRUD)                           -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal Acceso Administrador (desde el fondo del Drawer) -->
+  <div id="modal-admin-login" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-[340px] shadow-2xl overflow-hidden">
+      <div class="bg-[#00723F] text-white px-5 py-3.5 flex justify-between items-center">
+        <h3 class="font-bold text-base">Acceso Administrador</h3>
+        <button onclick="closeModal('modal-admin-login')" class="text-xl leading-none">&times;</button>
+      </div>
+      <form id="admin-login-form" class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Usuario</label>
+          <input type="text" id="admin-user" required placeholder="Usuario" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00723F]" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Contraseña</label>
+          <input type="password" id="admin-pass" required placeholder="Contraseña" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#00723F]" />
+        </div>
+        <div id="admin-login-error" class="text-xs text-red-600 hidden">Usuario o contraseña incorrectos.</div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-admin-login')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold bg-[#00723F] text-white rounded-lg">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Cerrar Sesión (discreto) -->
+  <div id="modal-logout" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-[320px] shadow-2xl p-5">
+      <h3 class="text-base font-bold text-gray-900 mb-2">Cerrar Sesión</h3>
+      <p class="text-sm text-gray-600 mb-5">Tu sesión estudiantil permanecerá activa en este dispositivo para acceso rápido.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-logout')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button onclick="confirmStudentLogout()" class="px-4 py-2 text-sm font-bold bg-[#00723F] text-white rounded-lg">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Boleta -->
+  <div id="modal-admin-boleta" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-[380px] shadow-2xl overflow-hidden">
+      <div class="bg-[#00723F] text-white px-5 py-3.5 flex justify-between items-center">
+        <h3 id="modal-boleta-title" class="font-bold text-base">Materia de Boleta</h3>
+        <button onclick="closeModal('modal-admin-boleta')" class="text-xl leading-none">&times;</button>
+      </div>
+      <form id="form-admin-boleta" class="p-5 space-y-3">
+        <input type="hidden" id="mb-id" />
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Materia</label>
+          <input type="text" id="mb-name" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Calificación</label>
+            <input type="text" id="mb-grade" required placeholder="0-100, SD, NC" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Tipo</label>
+            <select id="mb-type" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="ORD">ORD</option>
+              <option value="EXT">EXT</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Docente</label>
+          <input type="text" id="mb-teacher" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Nota opcional</label>
+          <input type="text" id="mb-note" placeholder="Ej. SD: Sin Derecho" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-admin-boleta')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold bg-[#00723F] text-white rounded-lg">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Materia de Etapa (Historial) -->
+  <div id="modal-admin-stage" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-[360px] shadow-2xl overflow-hidden">
+      <div class="bg-[#00723F] text-white px-5 py-3.5 flex justify-between items-center">
+        <h3 id="modal-stage-title" class="font-bold text-base">Materia de Etapa</h3>
+        <button onclick="closeModal('modal-admin-stage')" class="text-xl leading-none">&times;</button>
+      </div>
+      <form id="form-admin-stage" class="p-5 space-y-3">
+        <input type="hidden" id="ms-index" />
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Nombre de Materia</label>
+          <input type="text" id="ms-name" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Calificación (0-100)</label>
+          <input type="number" min="0" max="100" id="ms-grade" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-admin-stage')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold bg-[#00723F] text-white rounded-lg">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Horario -->
+  <div id="modal-admin-schedule" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-[360px] shadow-2xl overflow-hidden">
+      <div class="bg-[#00723F] text-white px-5 py-3.5 flex justify-between items-center">
+        <h3 class="font-bold text-base">Clase de Horario</h3>
+        <button onclick="closeModal('modal-admin-schedule')" class="text-xl leading-none">&times;</button>
+      </div>
+      <form id="form-admin-schedule" class="p-5 space-y-3">
+        <input type="hidden" id="msch-index" />
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Horario</label>
+          <input type="text" id="msch-time" required placeholder="07:00 - 09:00" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Materia</label>
+          <input type="text" id="msch-subject" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Aula</label>
+          <input type="text" id="msch-room" required placeholder="Edif. 2B - Aula 204" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Docente</label>
+          <input type="text" id="msch-teacher" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-admin-schedule')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold bg-[#00723F] text-white rounded-lg">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Confirmación Restablecer -->
+  <div id="modal-reset" class="modal-overlay fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-[330px] shadow-2xl p-5">
+      <h3 class="text-base font-bold text-gray-900 mb-2">Restablecer Datos</h3>
+      <p class="text-sm text-gray-600 mb-5">¿Deseas restaurar todos los datos a los valores iniciales?</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-reset')" class="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+        <button onclick="confirmResetData()" class="px-4 py-2 text-sm font-bold bg-[#F44336] text-white rounded-lg">Restablecer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast global -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#222222] text-white text-xs px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-[60] whitespace-nowrap">
+    Mensaje
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN + ANTI PULL-TO-REFRESH + PERSISTENCIA            -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const LOCAL_KEY = 'uabc_portal_full_state_v3';
+
+    const DEFAULT_STATE = {
+      profile: {
+        name: 'DAVID ISAID NEVAREZ NUÑEZ',
+        email: 'david.nevarez@uabc.edu.mx',
+        matricula: '2218785',
+        career: 'LICENCIADO EN RELACIONES INTERNACIONALES',
+        unit: 'FACULTAD DE ECONOMÍA Y RELACIONES INTERNACIONALES TIJUANA',
+        period: '2026-2',
+        photo: ''
+      },
+      boleta: [
+        { id: 'b1', name: 'COMERCIO INTERNACIONAL', grade: '73', type: 'ORD', teacher: 'CASTRO LIMON JUAN CARLOS', note: '' },
+        { id: 'b2', name: 'SISTEMAS POLITICOS CONTEMPORANEOS', grade: '60', type: 'ORD', teacher: 'RODRIGUEZ FONSECA JULIAN', note: '' },
+        { id: 'b3', name: 'CALIDAD EN LA GESTION PUBLICA', grade: '85', type: 'ORD', teacher: 'DE ARCOS ZAVALA JOSE CARLOS', note: '' },
+        { id: 'b4', name: 'FINANZAS PUBLICAS', grade: '65', type: 'ORD', teacher: 'RAFAEL RUIZ', note: '' },
+        { id: 'b5', name: 'ESCENARIO REGIONAL DE AMERICA DEL NORTE', grade: '74', type: 'ORD', teacher: 'CARDENAS RUIZ FRANCISCO', note: '' },
+        { id: 'b6', name: 'DERECHO INTERNACIONAL PRIVADO', grade: '88', type: 'ORD', teacher: 'MURO LICEA ESTEBAN', note: '' },
+        { id: 'b7', name: 'POLITICA EXTERIOR DE MEXICO', grade: 'SD', type: 'ORD', teacher: 'VELAZQUEZ FLORES RAFAEL', note: 'SD: Sin Derecho' },
+        { id: 'b8', name: 'POLITICA EXTERIOR DE MEXICO', grade: 'NC', type: 'EXT', teacher: 'VELAZQUEZ FLORES RAFAEL', note: 'NC: No Cursada' }
+      ],
+      historial: {
+        promedio: 81.56,
+        obligatorio: 71.56,
+        optativo: 54.76,
+        practicas: 0.0,
+        stages: [
+          {
+            id: 'basica',
+            title: 'Etapa Básica',
+            courses: [
+              { name: 'HISTORIA DE MEXICO', grade: 87 },
+              { name: 'ALGEBRA', grade: 86 },
+              { name: 'TEORIA DEL CONOCIMIENTO', grade: 85 },
+              { name: 'ETICA, GENERO Y RESPONSABILIDAD SOCIAL', grade: 84 }
+            ]
+          },
+          {
+            id: 'disciplinaria',
+            title: 'Etapa Disciplinaria',
+            courses: [
+              { name: 'ESCENARIO REGIONAL DE AMERICA DEL NORTE', grade: 74 },
+              { name: 'TEORIAS CONTEMPORANEAS DE LAS RELACIONES INTERNACIONALES', grade: 81 },
+              { name: 'METODOS CUANTITATIVOS Y CUALITATIVOS', grade: 83 }
+            ]
+          },
+          {
+            id: 'terminal',
+            title: 'Etapa Terminal',
+            courses: []
+          },
+          {
+            id: 'optativas',
+            title: 'Optativas',
+            courses: [
+              { name: 'SISTEMA POLITICO MEXICANO', grade: 71 },
+              { name: 'SISTEMAS POLITICOS CONTEMPORANEOS', grade: 60 },
+              { name: 'CALIDAD EN LA GESTION PUBLICA', grade: 85 },
+              { name: 'FINANZAS PUBLICAS', grade: 65 }
+            ]
+          },
+          {
+            id: 'practicas',
+            title: 'Prácticas Profesionales',
+            courses: []
+          }
+        ]
+      },
+      horario: {
+        L: [
+          { time: '07:00 - 09:00', subject: 'COMERCIO INTERNACIONAL', room: 'Edif. 2B - Aula 204', teacher: 'CASTRO LIMON JUAN CARLOS' },
+          { time: '09:00 - 11:00', subject: 'SISTEMAS POLITICOS CONTEMPORANEOS', room: 'Edif. 2B - Aula 108', teacher: 'RODRIGUEZ FONSECA JULIAN' },
+          { time: '11:00 - 13:00', subject: 'FINANZAS PUBLICAS', room: 'Edif. 2A - Aula 301', teacher: 'RAFAEL RUIZ' }
+        ],
+        M: [
+          { time: '08:00 - 10:00', subject: 'CALIDAD EN LA GESTION PUBLICA', room: 'Edif. 2B - Aula 202', teacher: 'DE ARCOS ZAVALA JOSE CARLOS' },
+          { time: '10:00 - 12:00', subject: 'DERECHO INTERNACIONAL PRIVADO', room: 'Edif. 2C - Aula 105', teacher: 'MURO LICEA ESTEBAN' }
+        ],
+        Mi: [
+          { time: '07:00 - 09:00', subject: 'COMERCIO INTERNACIONAL', room: 'Edif. 2B - Aula 204', teacher: 'CASTRO LIMON JUAN CARLOS' },
+          { time: '09:00 - 11:00', subject: 'ESCENARIO REGIONAL DE AMERICA DEL NORTE', room: 'Edif. 2A - Aula 210', teacher: 'CARDENAS RUIZ FRANCISCO' },
+          { time: '11:00 - 13:00', subject: 'POLITICA EXTERIOR DE MEXICO', room: 'Edif. 2B - Aula 305', teacher: 'VELAZQUEZ FLORES RAFAEL' }
+        ],
+        J: [
+          { time: '08:00 - 10:00', subject: 'CALIDAD EN LA GESTION PUBLICA', room: 'Edif. 2B - Aula 202', teacher: 'DE ARCOS ZAVALA JOSE CARLOS' },
+          { time: '10:00 - 12:00', subject: 'DERECHO INTERNACIONAL PRIVADO', room: 'Edif. 2C - Aula 105', teacher: 'MURO LICEA ESTEBAN' }
+        ],
+        V: [
+          { time: '09:00 - 11:00', subject: 'ESCENARIO REGIONAL DE AMERICA DEL NORTE', room: 'Edif. 2A - Aula 210', teacher: 'CARDENAS RUIZ FRANCISCO' },
+          { time: '11:00 - 13:00', subject: 'POLITICA EXTERIOR DE MEXICO', room: 'Edif. 2B - Aula 305', teacher: 'VELAZQUEZ FLORES RAFAEL' }
+        ]
+      },
+      notificaciones: [
+        { id: 'n1', title: 'Publicación de Boleta 2026-2', date: 'Hoy, 09:30', body: 'Ya se encuentran disponibles tus calificaciones ordinarias del periodo actual. Consulta la sección de Boleta.' },
+        { id: 'n2', title: 'Evaluación Docente Obligatoria', date: 'Hace 3 días', body: 'Recuerda completar la encuesta de evaluación docente antes del cierre de semestre para habilitar tu reinscripción.' },
+        { id: 'n3', title: 'Credencial Digital Actualizada', date: '01 Dic 2026', body: 'Tu credencial estudiantil digital UABC cuenta con vigencia para el ciclo 2026-2.' }
+      ]
+    };
+
+    let appState = loadLocalState();
+    let db = null;
+    let currentUser = null;
+    let stateDocRef = null;
+    let currentStudentDay = 'L';
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return clone(DEFAULT_STATE);
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Almacenamiento lleno: intenta con una foto más ligera');
+      }
+    }
+
+    async function persistState(toastMsg) {
+      saveLocalState();
+      renderAll();
+      if (stateDocRef && currentUser) {
+        try {
+          await setDoc(stateDocRef, { payload: JSON.stringify(appState), updatedAt: Date.now() });
+          setSyncStatus(true, 'Sincronizado en la nube');
+        } catch (err) {
+          setSyncStatus(false, 'Guardado local');
+        }
+      }
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    function setSyncStatus(isCloud, label) {
+      const dot = document.getElementById('sync-dot-admin');
+      const txt = document.getElementById('sync-text-admin');
+      if (dot) {
+        dot.classList.remove('bg-yellow-300', 'bg-green-300', 'bg-orange-300');
+        dot.classList.add(isCloud ? 'bg-green-300' : 'bg-orange-300');
+      }
+      if (txt) txt.textContent = label;
+    }
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setSyncStatus(false, 'Guardado local');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'uabc-default-app';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        stateDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'uabc_portal', 'main_state');
+
+        onSnapshot(
+          stateDocRef,
+          (snap) => {
+            if (snap.exists() && snap.data().payload) {
+              try {
+                appState = JSON.parse(snap.data().payload);
+                saveLocalState();
+                renderAll();
+              } catch (e) {}
+            } else {
+              setDoc(stateDocRef, { payload: JSON.stringify(appState), updatedAt: Date.now() }).catch(() => {});
+            }
+            setSyncStatus(true, 'Sincronizado en tiempo real');
+          },
+          () => {
+            setSyncStatus(false, 'Guardado local');
+          }
+        );
+      } catch (e) {
+        setSyncStatus(false, 'Guardado local');
+      }
+    }
+
+    // =====================================================================
+    // PREVENCIÓN DE PULL-TO-REFRESH EN ANDROID WEBVIEW / MÓVIL
+    // =====================================================================
+    let touchStartY = 0;
+    let touchStartX = 0;
+
+    document.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 1) {
+          touchStartY = e.touches[0].clientY;
+          touchStartX = e.touches[0].clientX;
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        // No interferir dentro de modales, drawer o carrusel horizontal
+        if (
+          e.target.closest('.modal-overlay') ||
+          e.target.closest('#drawer-panel') ||
+          e.target.closest('#hist-stages-carousel')
+        ) {
+          return;
+        }
+        const currentY = e.touches[0].clientY;
+        const currentX = e.touches[0].clientX;
+        const deltaY = currentY - touchStartY;
+        const deltaX = Math.abs(currentX - touchStartX);
+
+        // Si estamos en el tope superior y el usuario arrastra hacia abajo, bloquear pull-to-refresh
+        if (window.scrollY <= 0 && deltaY > 0 && deltaY > deltaX) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    // =====================================================================
+    // SVGs DE ESCUDO UABC Y QR DINÁMICO
+    // =====================================================================
+    function getColorCrestSVG(sizeClass = 'w-full h-full') {
+      return `
+        <svg class="${sizeClass}" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 10 H180 V34 H20 Z" fill="#FFFFFF" stroke="#222" stroke-width="2.5"/>
+          <text x="100" y="25" text-anchor="middle" font-family="Roboto, sans-serif" font-size="8" font-weight="700" fill="#111">POR LA REALIZACIÓN PLENA DEL SER</text>
+          <path d="M24 34 H176 V150 C176 192, 142 222, 100 232 C58 222, 24 192, 24 150 Z" fill="#FFFFFF" stroke="#222" stroke-width="2.5"/>
+          <path d="M34 42 H166 V148 C166 184, 136 210, 100 218 C64 210, 34 184, 34 148 Z" fill="#00723F"/>
+          <path d="M54 56 H146 V144 C146 170, 126 190, 100 198 C74 190, 54 170, 54 144 Z" fill="#E5A01D"/>
+          <text x="45" y="108" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFF" transform="rotate(90 45 108)">UNIVERSIDAD</text>
+          <text x="155" y="108" text-anchor="middle" font-size="7.8" font-weight="700" fill="#FFF" transform="rotate(-90 155 108)">DE BAJA CALIFORNIA</text>
+          <text x="100" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#FFF">AUTÓNOMA</text>
+          <circle cx="100" cy="72" r="10" fill="#00529B"/>
+          <circle cx="102" cy="70" r="3.5" fill="#FFF"/>
+          <circle cx="100" cy="95" r="6" fill="#FFF" stroke="#111" stroke-width="1.8"/>
+          <path d="M94 103 L74 82 L78 78 L96 98 M106 103 L126 82 L122 78 L104 98" fill="#FFF" stroke="#111" stroke-width="1.8"/>
+          <path d="M93 103 H107 L105 132 L107 166 H101 L100 140 L99 166 H93 L95 132 Z" fill="#FFF" stroke="#111" stroke-width="1.8"/>
+          <path d="M74 166 L96 172 V185 L74 179 Z M126 166 L104 172 V185 L126 179 Z" fill="#00529B"/>
+        </svg>`;
+    }
+
+    function getBWCrestSVG() {
+      return `
+        <svg width="136" height="162" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M24 14 H176 V34 H24 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2.5"/>
+          <text x="100" y="27" text-anchor="middle" font-family="Roboto, sans-serif" font-size="8.2" font-weight="700" fill="#000000">POR LA REALIZACIÓN PLENA DEL SER</text>
+          <path d="M24 34 C14 55, 16 75, 22 92 C12 108, 14 135, 24 155 C16 172, 22 192, 34 202" stroke="#000000" stroke-width="2.2" fill="#FFFFFF"/>
+          <path d="M176 34 C186 55, 184 75, 178 92 C188 108, 186 135, 176 155 C184 172, 178 192, 166 202" stroke="#000000" stroke-width="2.2" fill="#FFFFFF"/>
+          <path d="M32 34 H168 V148 C168 188, 138 216, 100 226 C62 216, 32 188, 32 148 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2.8"/>
+          <path d="M40 42 H160 V146 C160 180, 134 205, 100 214 C66 205, 40 180, 40 146 Z" fill="#000000"/>
+          <path d="M58 56 H142 V144 C142 169, 124 188, 100 195 C76 188, 58 169, 58 144 Z" fill="#FFFFFF"/>
+          <text x="51" y="106" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF" transform="rotate(90 51 106)" letter-spacing="1.2">UNIVERSIDAD</text>
+          <text x="149" y="106" text-anchor="middle" font-size="8.2" font-weight="700" fill="#FFFFFF" transform="rotate(-90 149 106)" letter-spacing="0.8">DE BAJA CALIFORNIA</text>
+          <text x="100" y="207" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF" letter-spacing="1">AUTÓNOMA</text>
+          <circle cx="100" cy="72" r="10" fill="#000000"/>
+          <circle cx="102" cy="70" r="3.5" fill="#FFFFFF"/>
+          <circle cx="100" cy="94" r="6.5" stroke="#000000" stroke-width="2" fill="#FFFFFF"/>
+          <path d="M94 102 L72 80 L76 77 L96 97 M106 102 L128 80 L124 77 L104 97" stroke="#000000" stroke-width="2" fill="#FFFFFF"/>
+          <path d="M93 102 H107 L105 130 L108 168 H101 L100 140 L99 168 H92 L95 130 Z" stroke="#000000" stroke-width="2" fill="#FFFFFF"/>
+          <path d="M74 166 L96 172 V186 L74 180 Z M126 166 L104 172 V186 L126 180 Z" fill="#000000"/>
+        </svg>`;
+    }
+
+    function generateQRSVG(seedText) {
+      const size = 25;
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = ((hash << 5) - hash + seedText.charCodeAt(i)) | 0;
+      }
+      let rects = '';
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (isFinder(r, c)) continue;
+          if (r >= 9 && r <= 15 && c >= 9 && c <= 15) continue;
+          const val = Math.abs(Math.sin((r * 31 + c * 17 + hash) * 12.9898) * 43758.5453) % 1;
+          if (val > 0.48) {
+            rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="#000"/>`;
+          }
+        }
+      }
+      const finder = (x, y) => `
+        <rect x="${x}" y="${y}" width="7" height="7" fill="#000"/>
+        <rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/>
+        <rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#000"/>`;
+
+      return `
+        <svg viewBox="0 0 ${size} ${size}" class="w-full h-full" shape-rendering="crispEdges">
+          <rect width="${size}" height="${size}" fill="#fff"/>
+          ${finder(0, 0)}${finder(size - 7, 0)}${finder(0, size - 7)}
+          ${rects}
+        </svg>
+        <div class="absolute w-7 h-8 bg-white rounded-sm p-0.5 shadow-sm flex items-center justify-center">
+          ${getColorCrestSVG('w-full h-full')}
+        </div>`;
+    }
+
+    // =====================================================================
+    // RENDERIZADO GENERAL
+    // =====================================================================
+    function renderAll() {
+      renderStudentUI();
+      renderAdminUI();
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'U A').trim().split(/\s+/);
+      return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || 'UA';
+    }
+
+    function getBoletaColor(gradeRaw) {
+      const g = String(gradeRaw || '').trim().toUpperCase();
+      if (g === 'NC' || g === 'NP') return '#9E9E9E';
+      if (g === 'SD') return '#F44336';
+      const n = parseFloat(g);
+      if (isNaN(n)) return '#9E9E9E';
+      if (n >= 80) return '#388E3C';
+      if (n >= 60) return '#FDD835';
+      return '#F44336';
+    }
+
+    function renderStudentUI() {
+      const p = appState.profile;
+      const initials = getInitials(p.name);
+
+      document.getElementById('st-career-select').innerHTML =
+        `<option value="${escapeHtml(p.career)}">${escapeHtml(p.career)}</option>`;
+
+      document.getElementById('drawer-name').textContent = p.name;
+      document.getElementById('drawer-email').textContent = p.email;
+
+      document.getElementById('cred-vertical-career').textContent = p.career;
+      document.getElementById('cred-name').textContent = p.name;
+      document.getElementById('cred-matricula').textContent = p.matricula;
+      document.getElementById('cred-unit').textContent = p.unit;
+      document.getElementById('cred-period').textContent = p.period;
+      document.getElementById('cred-qr-container').innerHTML = generateQRSVG(`${p.matricula}-${p.name}-${p.period}`);
+
+      ['drawer', 'cred'].forEach((prefix) => {
+        const img = document.getElementById(`${prefix}-photo`);
+        const fb = document.getElementById(`${prefix}-avatar-fallback`);
+        fb.textContent = initials;
+        if (p.photo) {
+          img.src = p.photo;
+          img.classList.remove('hidden');
+          fb.classList.add('hidden');
+        } else {
+          img.classList.add('hidden');
+          fb.classList.remove('hidden');
+        }
+      });
+
+      // Boleta
+      const boletaEl = document.getElementById('st-boleta-list');
+      boletaEl.innerHTML = appState.boleta
+        .map((c, idx) => {
+          const bg = getBoletaColor(c.grade);
+          return `
+            <div>
+              <div class="boleta-card p-2.5" style="background-color: ${bg};">
+                <div class="flex items-start justify-between gap-3 px-1 pb-2">
+                  <div class="text-[18px] font-bold text-[#111111] uppercase leading-snug tracking-tight">${escapeHtml(c.name)}</div>
+                  <div class="text-right shrink-0 leading-none">
+                    <div class="text-[24px] font-bold text-[#111111] uppercase">${escapeHtml(c.grade)}</div>
+                    <div class="text-[16px] font-bold text-[#111111] uppercase mt-1.5">${escapeHtml(c.type)}</div>
+                  </div>
+                </div>
+                <div class="bg-white rounded-[8px] min-h-[92px] p-[14px] flex flex-col justify-start">
+                  <div class="text-[17px] font-normal text-[#111111] uppercase leading-snug">${escapeHtml(c.teacher)}</div>
+                  ${c.note ? `<div class="text-[17px] font-normal text-[#111111] mt-2">${escapeHtml(c.note)}</div>` : ''}
+                </div>
+              </div>
+              ${idx < appState.boleta.length - 1 ? '<hr class="border-t border-[#333333] my-3.5" />' : '<div class="h-6"></div>'}
+            </div>`;
+        })
+        .join('');
+
+      // Historial Académico
+      const h = appState.historial;
+      document.getElementById('hist-avg-pill').textContent = Number(h.promedio).toFixed(2);
+
+      const rings = [
+        { label: 'Obligatorio', pct: Number(h.obligatorio) },
+        { label: 'Optativo', pct: Number(h.optativo) },
+        { label: 'Prácticas', pct: Number(h.practicas) }
+      ];
+      const radius = 40;
+      const circumference = 2 * Math.PI * radius;
+
+      document.getElementById('hist-rings-container').innerHTML = rings
+        .map((r) => {
+          const clamped = Math.max(0, Math.min(100, r.pct));
+          const offset = circumference - (clamped / 100) * circumference;
+          const pctText = r.pct === 0 ? '0.0%' : `${r.pct.toFixed(2)}%`;
+          return `
+            <div class="flex flex-col items-center justify-center relative">
+              <svg class="w-[104px] h-[104px] -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="${radius}" fill="none" stroke="#9E9E9E" stroke-width="8"/>
+                <circle cx="50" cy="50" r="${radius}" fill="none" stroke="#00723F" stroke-width="8"
+                  stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" stroke-linecap="butt"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-1">
+                <span class="text-[12px] text-[#555555] leading-tight">${r.label}</span>
+                <span class="text-[14px] font-bold text-[#111111] mt-0.5">${pctText}</span>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      const carousel = document.getElementById('hist-stages-carousel');
+      carousel.innerHTML = h.stages
+        .map((st) => {
+          const cardsHtml = st.courses
+            .map((course) => {
+              const g = Number(course.grade);
+              let bg = '#388E3C';
+              let txt = 'text-white';
+              if (g < 60) {
+                bg = '#F44336';
+                txt = 'text-white';
+              } else if (g < 80) {
+                bg = '#FDD835';
+                txt = 'text-[#111111]';
+              }
+              return `
+                <div class="rounded-2xl p-4 shadow-md ${txt}" style="background-color: ${bg};">
+                  <div class="text-[18px] font-bold uppercase leading-snug mb-1.5">${escapeHtml(course.name)}</div>
+                  <div class="text-[17px]">Calificación: <span class="font-bold">${course.grade}</span></div>
+                </div>`;
+            })
+            .join('');
+
+          return `
+            <div class="stage-slide w-[86%] min-h-[340px] shrink-0 bg-[#C8C8C8] rounded-xl flex flex-col shadow-inner pb-4">
+              <div class="text-center text-[20px] font-bold text-[#111111] py-3 px-2 shrink-0">${escapeHtml(st.title)}</div>
+              <div class="px-3.5 space-y-3">
+                ${cardsHtml}
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      renderStudentSchedule();
+
+      const notifEl = document.getElementById('st-notif-list');
+      notifEl.innerHTML =
+        appState.notificaciones.length === 0
+          ? '<div class="text-center text-gray-500 text-sm py-10">No hay notificaciones recientes.</div>'
+          : appState.notificaciones
+              .map(
+                (n) => `
+          <div class="bg-white rounded-xl p-4 shadow-sm border-l-4 border-[#00723F]">
+            <div class="flex justify-between items-start gap-2 mb-1">
+              <h3 class="font-bold text-sm text-[#1A1A1A]">${escapeHtml(n.title)}</h3>
+              <span class="text-[11px] text-gray-500 shrink-0">${escapeHtml(n.date)}</span>
+            </div>
+            <p class="text-xs text-gray-600 leading-relaxed">${escapeHtml(n.body)}</p>
+          </div>`
+              )
+              .join('');
+    }
+
+    function renderStudentSchedule() {
+      const list = appState.horario[currentStudentDay] || [];
+      const container = document.getElementById('st-horario-list');
+      container.innerHTML =
+        list.length === 0
+          ? '<div class="text-center text-gray-500 text-sm py-10">Sin clases programadas este día.</div>'
+          : list
+              .map(
+                (item) => `
+          <div class="bg-white rounded-xl p-4 shadow-sm border-l-4 border-[#00723F]">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-bold text-[#00723F] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full">${escapeHtml(item.time)}</span>
+              <span class="text-xs text-gray-500 font-medium">${escapeHtml(item.room)}</span>
+            </div>
+            <h3 class="text-[15px] font-bold text-[#1A1A1A] uppercase mt-1.5">${escapeHtml(item.subject)}</h3>
+            <p class="text-xs text-gray-600 uppercase mt-1">${escapeHtml(item.teacher)}</p>
+          </div>`
+              )
+              .join('');
+    }
+
+    // =====================================================================
+    // RENDERIZADO PANEL ADMINISTRADOR
+    // =====================================================================
+    function renderAdminUI() {
+      const p = appState.profile;
+      document.getElementById('adm-name').value = p.name;
+      document.getElementById('adm-email').value = p.email;
+      document.getElementById('adm-matricula').value = p.matricula;
+      document.getElementById('adm-career').value = p.career;
+      document.getElementById('adm-unit').value = p.unit;
+      document.getElementById('adm-period').value = p.period;
+
+      const admImg = document.getElementById('admin-photo-preview');
+      const admFb = document.getElementById('admin-photo-fallback');
+      if (p.photo) {
+        admImg.src = p.photo;
+        admImg.classList.remove('hidden');
+        admFb.classList.add('hidden');
+      } else {
+        admImg.classList.add('hidden');
+        admFb.classList.remove('hidden');
+      }
+
+      document.getElementById('admin-boleta-list').innerHTML = appState.boleta
+        .map(
+          (c) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-200 bg-gray-50">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-lg flex items-center justify-center font-bold text-sm text-black shrink-0" style="background:${getBoletaColor(c.grade)}">${escapeHtml(c.grade)}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-gray-900 truncate">${escapeHtml(c.name)} <span class="text-xs font-normal text-gray-500">(${escapeHtml(c.type)})</span></div>
+              <div class="text-xs text-gray-600 truncate">${escapeHtml(c.teacher)}</div>
+            </div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="openAdminBoletaModal('${c.id}')" class="px-3 py-1.5 text-xs font-medium bg-white border border-gray-300 rounded-lg hover:bg-gray-100">Editar</button>
+            <button onclick="deleteBoletaCourse('${c.id}')" class="px-3 py-1.5 text-xs font-medium bg-red-50 text-red-600 rounded-lg hover:bg-red-100">Eliminar</button>
+          </div>
+        </div>`
+        )
+        .join('');
+
+      const h = appState.historial;
+      document.getElementById('adm-hist-avg').value = h.promedio;
+      document.getElementById('adm-hist-ob').value = h.obligatorio;
+      document.getElementById('adm-hist-op').value = h.optativo;
+      document.getElementById('adm-hist-pr').value = h.practicas;
+
+      const stageSel = document.getElementById('adm-stage-select');
+      const prevStage = stageSel.value || h.stages[0].id;
+      stageSel.innerHTML = h.stages.map((s) => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
+      stageSel.value = prevStage;
+      renderAdminStageCourses();
+
+      renderAdminSchedule();
+
+      document.getElementById('admin-notif-list').innerHTML = appState.notificaciones
+        .map(
+          (n) => `
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl border border-gray-200 bg-gray-50">
+          <div>
+            <div class="font-bold text-sm text-gray-900">${escapeHtml(n.title)} <span class="text-xs font-normal text-gray-500">• ${escapeHtml(n.date)}</span></div>
+            <div class="text-xs text-gray-600 mt-0.5">${escapeHtml(n.body)}</div>
+          </div>
+          <button onclick="deleteNotification('${n.id}')" class="px-3 py-1.5 text-xs font-medium bg-red-50 text-red-600 rounded-lg shrink-0">Eliminar</button>
+        </div>`
+        )
+        .join('');
+    }
+
+    function renderAdminStageCourses() {
+      const stageId = document.getElementById('adm-stage-select').value;
+      const stage = appState.historial.stages.find((s) => s.id === stageId);
+      const container = document.getElementById('admin-stage-courses-list');
+      if (!stage || stage.courses.length === 0) {
+        container.innerHTML = '<div class="text-xs text-gray-400 py-4 text-center">No hay materias en esta etapa.</div>';
+        return;
+      }
+      container.innerHTML = stage.courses
+        .map(
+          (c, idx) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-lg border border-gray-200 bg-gray-50">
+          <div>
+            <span class="font-bold text-sm text-gray-900">${escapeHtml(c.name)}</span>
+            <span class="ml-2 text-xs font-bold px-2 py-0.5 rounded bg-[#00723F]/10 text-[#00723F]">Calif: ${c.grade}</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openAdminStageCourseModal(${idx})" class="px-2.5 py-1 text-xs bg-white border border-gray-300 rounded">Editar</button>
+            <button onclick="deleteStageCourse(${idx})" class="px-2.5 py-1 text-xs bg-red-50 text-red-600 rounded">Eliminar</button>
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    function renderAdminSchedule() {
+      const day = document.getElementById('adm-day-select').value;
+      const list = appState.horario[day] || [];
+      const container = document.getElementById('admin-schedule-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="text-xs text-gray-400 py-4 text-center">Sin clases registradas para este día.</div>';
+        return;
+      }
+      container.innerHTML = list
+        .map(
+          (item, idx) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-lg border border-gray-200 bg-gray-50">
+          <div>
+            <div class="text-xs font-bold text-[#00723F]">${escapeHtml(item.time)} • ${escapeHtml(item.room)}</div>
+            <div class="font-bold text-sm text-gray-900">${escapeHtml(item.subject)}</div>
+            <div class="text-xs text-gray-500">${escapeHtml(item.teacher)}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="openAdminScheduleModal(${idx})" class="px-2.5 py-1 text-xs bg-white border border-gray-300 rounded">Editar</button>
+            <button onclick="deleteScheduleItem(${idx})" class="px-2.5 py-1 text-xs bg-red-50 text-red-600 rounded">Eliminar</button>
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    // =====================================================================
+    // NAVEGACIÓN
+    // =====================================================================
+    function showModule(mod) {
+      const st = document.getElementById('view-student');
+      const ad = document.getElementById('view-admin');
+      if (mod === 'admin') {
+        st.classList.add('hidden');
+        st.classList.remove('flex');
+        ad.classList.remove('hidden');
+        ad.classList.add('flex');
+        window.scrollTo(0, 0);
+      } else {
+        ad.classList.add('hidden');
+        ad.classList.remove('flex');
+        st.classList.remove('hidden');
+        st.classList.add('flex');
+        stNavigate('home');
+      }
+    }
+
+    function returnToStudentView() {
+      history.replaceState(null, '', window.location.pathname);
+      showModule('student');
+    }
+
+    function stNavigate(screen) {
+      document.querySelectorAll('.st-screen').forEach((el) => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      });
+      const target = document.getElementById(`st-screen-${screen}`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.add('flex');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function openDrawer() {
+      const c = document.getElementById('drawer-container');
+      const b = document.getElementById('drawer-backdrop');
+      const p = document.getElementById('drawer-panel');
+      c.classList.remove('pointer-events-none');
+      b.classList.remove('pointer-events-none', 'opacity-0');
+      b.classList.add('opacity-100');
+      p.classList.remove('-translate-x-full');
+      p.classList.add('translate-x-0');
+    }
+
+    function closeDrawer() {
+      const c = document.getElementById('drawer-container');
+      const b = document.getElementById('drawer-backdrop');
+      const p = document.getElementById('drawer-panel');
+      b.classList.remove('opacity-100');
+      b.classList.add('opacity-0', 'pointer-events-none');
+      p.classList.remove('translate-x-0');
+      p.classList.add('-translate-x-full');
+      setTimeout(() => c.classList.add('pointer-events-none'), 260);
+    }
+
+    function drawerNavigate(screen) {
+      closeDrawer();
+      setTimeout(() => stNavigate(screen), 180);
+    }
+
+    function openLogoutModal() {
+      closeDrawer();
+      setTimeout(() => {
+        const m = document.getElementById('modal-logout');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }, 180);
+    }
+
+    function confirmStudentLogout() {
+      closeModal('modal-logout');
+      stNavigate('home');
+      showToast('Sesión estudiantil activa');
+    }
+
+    function openAdminLoginFromDrawer() {
+      closeDrawer();
+      setTimeout(() => {
+        document.getElementById('admin-user').value = '';
+        document.getElementById('admin-pass').value = '';
+        document.getElementById('admin-login-error').classList.add('hidden');
+        const m = document.getElementById('modal-admin-login');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }, 180);
+    }
+
+    function stSelectDay(day) {
+      currentStudentDay = day;
+      document.querySelectorAll('.st-day-tab').forEach((btn) => {
+        if (btn.dataset.day === day) {
+          btn.classList.add('border-white', 'text-white');
+          btn.classList.remove('border-transparent', 'text-white/75');
+        } else {
+          btn.classList.remove('border-white', 'text-white');
+          btn.classList.add('border-transparent', 'text-white/75');
+        }
+      });
+      renderStudentSchedule();
+    }
+
+    function scrollStages(dir) {
+      const el = document.getElementById('hist-stages-carousel');
+      el.scrollBy({ left: dir * (el.clientWidth * 0.85), behavior: 'smooth' });
+    }
+
+    function adminTab(tabName) {
+      document.querySelectorAll('.admin-tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('border-[#00723F]', 'text-[#00723F]');
+          btn.classList.remove('border-transparent', 'text-gray-500');
+        } else {
+          btn.classList.remove('border-[#00723F]', 'text-[#00723F]');
+          btn.classList.add('border-transparent', 'text-gray-500');
+        }
+      });
+      window.scrollTo(0, 0);
+    }
+
+    // =====================================================================
+    // ACCIONES DEL ADMINISTRADOR + COMPRESIÓN DE FOTO
+    // =====================================================================
+    document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('admin-user').value.trim();
+      const p = document.getElementById('admin-pass').value.trim();
+      const err = document.getElementById('admin-login-error');
+      if (u === 'admin' && p === 'uabc2026') {
+        err.classList.add('hidden');
+        closeModal('modal-admin-login');
+        showModule('admin');
+      } else {
+        err.classList.remove('hidden');
+      }
+    });
+
+    // Compresión de imagen en canvas (máximo 360x360 JPEG) para evitar errores de cuota en localStorage
+    document.getElementById('admin-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSide = 360;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSide) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else if (h >= w && h > maxSide) {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          appState.profile.photo = canvas.toDataURL('image/jpeg', 0.8);
+          persistState('Fotografía actualizada');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    function clearStudentPhoto() {
+      appState.profile.photo = '';
+      persistState('Fotografía eliminada');
+    }
+
+    document.getElementById('admin-profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      appState.profile.name = document.getElementById('adm-name').value.trim().toUpperCase();
+      appState.profile.email = document.getElementById('adm-email').value.trim();
+      appState.profile.matricula = document.getElementById('adm-matricula').value.trim();
+      appState.profile.career = document.getElementById('adm-career').value.trim().toUpperCase();
+      appState.profile.unit = document.getElementById('adm-unit').value.trim().toUpperCase();
+      appState.profile.period = document.getElementById('adm-period').value.trim();
+      persistState('Perfil y Credencial guardados');
+    });
+
+    function openAdminBoletaModal(id) {
+      const m = document.getElementById('modal-admin-boleta');
+      if (id) {
+        const c = appState.boleta.find((x) => x.id === id);
+        if (!c) return;
+        document.getElementById('modal-boleta-title').textContent = 'Editar Materia';
+        document.getElementById('mb-id').value = c.id;
+        document.getElementById('mb-name').value = c.name;
+        document.getElementById('mb-grade').value = c.grade;
+        document.getElementById('mb-type').value = c.type;
+        document.getElementById('mb-teacher').value = c.teacher;
+        document.getElementById('mb-note').value = c.note || '';
+      } else {
+        document.getElementById('modal-boleta-title').textContent = 'Agregar Materia';
+        document.getElementById('mb-id').value = '';
+        document.getElementById('mb-name').value = '';
+        document.getElementById('mb-grade').value = '85';
+        document.getElementById('mb-type').value = 'ORD';
+        document.getElementById('mb-teacher').value = '';
+        document.getElementById('mb-note').value = '';
+      }
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    document.getElementById('form-admin-boleta').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('mb-id').value;
+      const item = {
+        id: id || 'b_' + Date.now(),
+        name: document.getElementById('mb-name').value.trim().toUpperCase(),
+        grade: document.getElementById('mb-grade').value.trim().toUpperCase(),
+        type: document.getElementById('mb-type').value,
+        teacher: document.getElementById('mb-teacher').value.trim().toUpperCase(),
+        note: document.getElementById('mb-note').value.trim()
+      };
+      if (id) {
+        const idx = appState.boleta.findIndex((x) => x.id === id);
+        if (idx !== -1) appState.boleta[idx] = item;
+      } else {
+        appState.boleta.push(item);
+      }
+      closeModal('modal-admin-boleta');
+      persistState('Boleta actualizada');
+    });
+
+    function deleteBoletaCourse(id) {
+      appState.boleta = appState.boleta.filter((x) => x.id !== id);
+      persistState('Materia eliminada de Boleta');
+    }
+
+    document.getElementById('admin-hist-summary-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      appState.historial.promedio = parseFloat(document.getElementById('adm-hist-avg').value) || 0;
+      appState.historial.obligatorio = parseFloat(document.getElementById('adm-hist-ob').value) || 0;
+      appState.historial.optativo = parseFloat(document.getElementById('adm-hist-op').value) || 0;
+      appState.historial.practicas = parseFloat(document.getElementById('adm-hist-pr').value) || 0;
+      persistState('Resumen de historial guardado');
+    });
+
+    function recalculateHistoryAverage() {
+      const grades = [];
+      appState.historial.stages.forEach((s) => s.courses.forEach((c) => grades.push(Number(c.grade))));
+      if (grades.length === 0) return;
+      const avg = grades.reduce((a, b) => a + b, 0) / grades.length;
+      appState.historial.promedio = Number(avg.toFixed(2));
+      persistState(`Promedio recalculado: ${appState.historial.promedio}`);
+    }
+
+    function openAdminStageCourseModal(index) {
+      const m = document.getElementById('modal-admin-stage');
+      const stageId = document.getElementById('adm-stage-select').value;
+      const stage = appState.historial.stages.find((s) => s.id === stageId);
+      if (index !== null && stage && stage.courses[index]) {
+        document.getElementById('ms-index').value = index;
+        document.getElementById('ms-name').value = stage.courses[index].name;
+        document.getElementById('ms-grade').value = stage.courses[index].grade;
+      } else {
+        document.getElementById('ms-index').value = '';
+        document.getElementById('ms-name').value = '';
+        document.getElementById('ms-grade').value = '85';
+      }
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    document.getElementById('form-admin-stage').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const stageId = document.getElementById('adm-stage-select').value;
+      const stage = appState.historial.stages.find((s) => s.id === stageId);
+      if (!stage) return;
+      const idx = document.getElementById('ms-index').value;
+      const item = {
+        name: document.getElementById('ms-name').value.trim().toUpperCase(),
+        grade: Number(document.getElementById('ms-grade').value)
+      };
+      if (idx !== '') stage.courses[Number(idx)] = item;
+      else stage.courses.push(item);
+      closeModal('modal-admin-stage');
+      persistState('Historial académico actualizado');
+    });
+
+    function deleteStageCourse(idx) {
+      const stageId = document.getElementById('adm-stage-select').value;
+      const stage = appState.historial.stages.find((s) => s.id === stageId);
+      if (!stage) return;
+      stage.courses.splice(idx, 1);
+      persistState('Materia eliminada de la etapa');
+    }
+
+    function openAdminScheduleModal(idx) {
+      const day = document.getElementById('adm-day-select').value;
+      const m = document.getElementById('modal-admin-schedule');
+      if (idx !== null && appState.horario[day] && appState.horario[day][idx]) {
+        const it = appState.horario[day][idx];
+        document.getElementById('msch-index').value = idx;
+        document.getElementById('msch-time').value = it.time;
+        document.getElementById('msch-subject').value = it.subject;
+        document.getElementById('msch-room').value = it.room;
+        document.getElementById('msch-teacher').value = it.teacher;
+      } else {
+        document.getElementById('msch-index').value = '';
+        document.getElementById('msch-time').value = '09:00 - 11:00';
+        document.getElementById('msch-subject').value = '';
+        document.getElementById('msch-room').value = '';
+        document.getElementById('msch-teacher').value = '';
+      }
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    document.getElementById('form-admin-schedule').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const day = document.getElementById('adm-day-select').value;
+      if (!appState.horario[day]) appState.horario[day] = [];
+      const idx = document.getElementById('msch-index').value;
+      const item = {
+        time: document.getElementById('msch-time').value.trim(),
+        subject: document.getElementById('msch-subject').value.trim().toUpperCase(),
+        room: document.getElementById('msch-room').value.trim(),
+        teacher: document.getElementById('msch-teacher').value.trim().toUpperCase()
+      };
+      if (idx !== '') appState.horario[day][Number(idx)] = item;
+      else appState.horario[day].push(item);
+      closeModal('modal-admin-schedule');
+      persistState('Horario actualizado');
+    });
+
+    function deleteScheduleItem(idx) {
+      const day = document.getElementById('adm-day-select').value;
+      appState.horario[day].splice(idx, 1);
+      persistState('Clase eliminada');
+    }
+
+    document.getElementById('admin-notif-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      appState.notificaciones.unshift({
+        id: 'n_' + Date.now(),
+        title: document.getElementById('adm-notif-title').value.trim(),
+        date: document.getElementById('adm-notif-date').value.trim(),
+        body: document.getElementById('adm-notif-body').value.trim()
+      });
+      e.target.reset();
+      persistState('Notificación publicada');
+    });
+
+    function deleteNotification(id) {
+      appState.notificaciones = appState.notificaciones.filter((n) => n.id !== id);
+      persistState('Notificación eliminada');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `uabc_respaldo_${appState.profile.matricula}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.profile && parsed.boleta && parsed.historial) {
+            appState = parsed;
+            persistState('Datos importados correctamente');
+          } else {
+            showToast('Archivo JSON no válido');
+          }
+        } catch (err) {
+          showToast('Error al leer el archivo JSON');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function openResetModal() {
+      const m = document.getElementById('modal-reset');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function confirmResetData() {
+      appState = clone(DEFAULT_STATE);
+      closeModal('modal-reset');
+      persistState('Datos restablecidos a valores iniciales');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    Object.assign(window, {
+      returnToStudentView,
+      stNavigate,
+      openDrawer,
+      closeDrawer,
+      drawerNavigate,
+      openLogoutModal,
+      confirmStudentLogout,
+      openAdminLoginFromDrawer,
+      stSelectDay,
+      scrollStages,
+      adminTab,
+      clearStudentPhoto,
+      openAdminBoletaModal,
+      deleteBoletaCourse,
+      recalculateHistoryAverage,
+      renderAdminStageCourses,
+      openAdminStageCourseModal,
+      deleteStageCourse,
+      renderAdminSchedule,
+      openAdminScheduleModal,
+      deleteScheduleItem,
+      deleteNotification,
+      exportJsonBackup,
+      openResetModal,
+      confirmResetData,
+      closeModal
+    });
+
+    // Registro seguro de Service Worker si existe en el servidor
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Arranque directo en vista Estudiante (salvo #admin)
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('admin-crest-mini').innerHTML = getColorCrestSVG('w-full h-full');
+      document.getElementById('cred-color-crest').innerHTML = getColorCrestSVG('w-full h-full');
+      document.getElementById('home-bw-crest').innerHTML = getBWCrestSVG();
+
+      renderAll();
+      initFirebase();
+
+      if (window.location.hash === '#admin') {
+        openAdminLoginFromDrawer();
+      } else {
+        showModule('student');
+      }
+    });
+  </script>
+</body>
+</html>
